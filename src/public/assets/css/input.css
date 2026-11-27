@@ -1,0 +1,33 @@
+/* Tailwind v4 – compileren met de standalone CLI (geen Node nodig):
+   tailwindcss -i src/public/assets/css/input.css -o src/public/assets/css/output.css --watch
+   (draai dit vanuit de repo-root) */
+@import "tailwindcss";
+@source "../../";          /* scant index.html + js/ */
+@source "../../cms/";      /* scant CMS-pagina's */
+
+/* HUA-huisstijl – TODO: echte kleuren/lettertype uit de huisstijlmanual overnemen */
+@theme {
+  --color-hua-ink: #1d1d1b;
+  --color-hua-red: #c8102e;
+  --color-hua-paper: #f4efe6;
+  --color-hua-sepia: #a0785a;
+  --font-sans: "Source Sans 3", system-ui, sans-serif;
+}
+
+@utility text-fluid-lg { font-size: clamp(1.25rem, 1rem + 1vw, 2.25rem); }
+@utility text-fluid-xl { font-size: clamp(1.5rem, 1rem + 1.5vw, 3rem); }
+
+@layer components {
+  .btn {
+    @apply min-h-12 min-w-12 rounded bg-hua-ink px-4 font-bold text-white;
+  }
+  .btn-lg { @apply min-h-16 min-w-16 text-2xl; }
+  .btn:focus-visible { @apply outline-4 outline-offset-2 outline-hua-red; }
+  .modal { @apply m-auto rounded-lg p-6 backdrop:bg-black/60; }
+  .minimap-point { @apply absolute top-1/2 size-6 -translate-x-1/2 -translate-y-1/2 rounded-full bg-hua-ink; }
+  .minimap-point[aria-current="true"] { @apply size-8 bg-hua-red; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

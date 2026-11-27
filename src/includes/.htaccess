@@ -1,0 +1,3 @@
+# Op productie staat includes/ buiten de webroot. Lokaal (C:\Docker is in z'n geheel de webroot)
+# blokkeren we de map voor de zekerheid.
+Require all denied

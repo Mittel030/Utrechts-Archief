@@ -1,0 +1,19 @@
+# Geheimen
+src/includes/config.php
+
+# Uploads via CMS (alleen .htaccess in Git)
+src/public/uploads/*
+!src/public/uploads/.htaccess
+
+# Grote bestanden – video via gedeelde map/USB, niet in Git
+src/public/assets/video/*.mp4
+
+# Tailwind standalone CLI binary
+tailwindcss
+tailwindcss.exe
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

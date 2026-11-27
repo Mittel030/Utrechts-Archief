@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ontmoet de Oudegracht – Het Utrechts Archief</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="assets/css/output.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script type="module" src="assets/js/main.js"></script>
+</head>
+<body class="h-dvh overflow-hidden bg-hua-paper text-hua-ink">
+  <div class="grid h-full grid-rows-[auto_1fr_auto]">
+
+    <!-- Bovenbalk: logo, titel, taal, geluid, colofon -->
+    <header class="flex items-center gap-4 bg-hua-ink px-4 py-2 text-white">
+      <img src="assets/img/logo-hua.svg" alt="Het Utrechts Archief" class="h-10">
+      <h1 class="flex-1 text-fluid-xl font-bold" data-i18n="title">Ontmoet de Oudegracht</h1>
+      <button id="btn-lang"    class="btn" type="button" data-i18n="lang">EN</button>
+      <button id="btn-sound"   class="btn" type="button" aria-pressed="false" data-i18n-label="mute" aria-label="Geluid uit">🔊</button>
+      <button id="btn-colofon" class="btn" type="button" data-i18n="colofon">Colofon</button>
+    </header>
+
+    <!-- Hoofdgedeelte: video links (2/3), kaart + info rechts -->
+    <main class="grid min-h-0 gap-2 p-2 lg:grid-cols-[2fr_1fr] overflow-y-auto lg:overflow-hidden">
+      <section class="flex min-h-0 flex-col gap-2" aria-label="Film">
+        <video id="video" class="w-full flex-1 bg-black object-contain" preload="auto" playsinline>
+          <source src="assets/video/oudegracht-1929.mp4" type="video/mp4">
+          <track kind="subtitles" src="assets/video/oudegracht-1929.nl.vtt" srclang="nl" label="Nederlands" default>
+        </video>
+        <div class="flex justify-center gap-4">
+          <button id="btn-prev" class="btn btn-lg" type="button" data-i18n-label="prev" aria-label="Vorig punt">‹</button>
+          <button id="btn-play" class="btn btn-lg" type="button" data-i18n-label="play" aria-label="Afspelen">▶</button>
+          <button id="btn-next" class="btn btn-lg" type="button" data-i18n-label="next" aria-label="Volgend punt">›</button>
+        </div>
+      </section>
+
+      <section class="grid min-h-0 grid-rows-[1fr_1fr] gap-2">
+        <div id="map" class="min-h-64 rounded" aria-label="Kaart van de route"></div>
+        <article id="infopanel" class="overflow-y-auto rounded bg-white p-4" aria-live="polite">
+          <h2 id="info-title" class="text-fluid-lg font-bold"></h2>
+          <p id="info-body" class="mt-2"></p>
+          <ul id="info-images" class="mt-4 grid grid-cols-2 gap-2"></ul>
+        </article>
+      </section>
+    </main>
+
+    <!-- Minimap: voortgangsbalk met punten -->
+    <nav id="minimap" class="relative mx-2 mb-2 h-14 touch-none rounded bg-hua-ink/10" aria-label="Punten langs de route">
+      <div id="minimap-progress" class="absolute inset-y-0 left-0 bg-hua-red/30"></div>
+      <ol id="minimap-points" class="absolute inset-0"></ol>
+    </nav>
+  </div>
+
+  <!-- Pop-ups -->
+  <dialog id="dlg-intro" class="modal" aria-labelledby="intro-title">
+    <h2 id="intro-title" class="text-fluid-lg font-bold" data-i18n="introTitle">Welkom!</h2>
+    <p id="intro-text" class="my-4"></p>
+    <button class="btn btn-lg" type="button" data-close data-i18n="start">Start</button>
+  </dialog>
+
+  <dialog id="dlg-colofon" class="modal" aria-labelledby="colofon-title">
+    <h2 id="colofon-title" class="text-fluid-lg font-bold" data-i18n="colofon">Colofon</h2>
+    <p id="colofon-text" class="my-4"></p>
+    <button class="btn" type="button" data-close data-i18n="close">Sluiten</button>
+  </dialog>
+
+  <dialog id="dlg-image" class="modal max-w-[90vw]">
+    <figure>
+      <img id="dlg-image-img" src="" alt="" class="max-h-[75vh]">
+      <figcaption id="dlg-image-caption" class="mt-2"></figcaption>
+    </figure>
+    <button class="btn mt-4" type="button" data-close data-i18n="close">Sluiten</button>
+  </dialog>
+</body>
+</html>

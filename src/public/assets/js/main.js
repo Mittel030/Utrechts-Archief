@@ -1,0 +1,102 @@
+// Start de app: data ophalen, modules koppelen. De video is de klok (TO §7).
+import * as api from './api.js';
+import * as video from './video.js';
+import * as map from './map.js';
+import * as minimap from './minimap.js';
+import * as infopanel from './infopanel.js';
+import * as modal from './modal.js';
+import * as sound from './sound.js';
+import * as i18n from './i18n.js';
+import * as idle from './idle.js';
+
+let locations = [];
+let activeId = null;
+
+/** Locatie is actief als start_time <= t < end_time. */
+function locationAt(t) {
+  return locations.find((l) => l.start_time <= t && t < l.end_time) ?? null;
+}
+
+function setActive(loc) {
+  const id = loc?.id ?? null;
+  if (id === activeId) return;
+  activeId = id;
+  infopanel.show(loc, { onImage: modal.showImage });
+  map.setActive(id);
+  minimap.setActive(id);
+  if (loc) sound.play(loc.type === 'brug' ? 'bridge' : 'point');
+}
+
+function goTo(loc) {
+  sound.play('tap');
+  video.seek(loc.start_time);
+}
+
+function step(dir) {
+  const t = video.element.currentTime;
+  const idx = locations.findIndex((l) => l.id === activeId);
+  const target = idx === -1
+    ? (dir > 0 ? locations.find((l) => l.start_time > t) : [...locations].reverse().find((l) => l.start_time < t))
+    : locations[idx + dir];
+  if (target) goTo(target);
+}
+
+async function loadTexts(lang) {
+  const [locs, settings] = await Promise.all([api.getLocations(lang), api.getSettings(lang)]);
+  locations = locs;
+  document.getElementById('intro-text').textContent = settings.intro_text ?? '';
+  document.getElementById('colofon-text').textContent = settings.colofon_text ?? '';
+  return settings;
+}
+
+async function start() {
+  const [settings, routePoints] = await Promise.all([loadTexts('nl'), api.getRoute()]);
+
+  modal.init();
+  video.init();
+  sound.init(settings.sounds);
+  sound.onMuteChange((m) => video.setMuted(m));
+  map.init({ routePoints, locations, onSelect: goTo });
+  minimap.init({ onScrub: video.seek });
+  minimap.render({ locations, onSelect: goTo });
+
+  video.onTime((t, dur) => {
+    map.update(t);
+    minimap.update(t, dur);
+    setActive(locationAt(t));
+  });
+
+  document.getElementById('btn-prev').addEventListener('click', () => step(-1));
+  document.getElementById('btn-next').addEventListener('click', () => step(1));
+  document.getElementById('btn-colofon').addEventListener('click', () => modal.open('dlg-colofon'));
+  document.getElementById('btn-lang').addEventListener('click', async () => {
+    const next = i18n.lang() === 'nl' ? 'en' : 'nl';
+    i18n.setLang(next);
+    await loadTexts(next);
+    minimap.render({ locations, onSelect: goTo });
+    // TODO: kaart-tooltips ook vertalen
+    activeId = null;
+    setActive(locationAt(video.element.currentTime));
+  });
+
+  idle.init(settings.idle_timeout, {
+    onStart: () => {
+      document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+      video.setMuted(true);
+      video.seek(0);
+      video.play().catch(() => {});
+    },
+    onStop: () => {
+      video.pause();
+      video.setMuted(false);
+    },
+  });
+
+  i18n.setLang('nl');
+  modal.open('dlg-intro');
+}
+
+start().catch((err) => {
+  console.error(err);
+  document.getElementById('info-title').textContent = 'De app kon niet laden. Probeer het later opnieuw.';
+});

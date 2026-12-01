@@ -50,10 +50,12 @@ async function loadTexts(lang) {
 }
 
 async function start() {
+  // Video eerst, zodat afspelen ook werkt als de API (nog) niet bereikbaar is
+  video.init();
+
   const [settings, routePoints] = await Promise.all([loadTexts('nl'), api.getRoute()]);
 
   modal.init();
-  video.init();
   sound.init(settings.sounds);
   sound.onMuteChange((m) => video.setMuted(m));
   map.init({ routePoints, locations, onSelect: goTo });

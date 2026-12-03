@@ -43,6 +43,7 @@
   .btn-red:hover { @apply bg-hua-red-dark; }
   .btn-lg { @apply min-h-16 min-w-16 text-xl 2xl:min-h-20 2xl:min-w-20; }
   .btn svg { @apply size-6 shrink-0; }
+  #lang-list .btn[aria-pressed="true"] { @apply ring-[3px] ring-hua-red; }
   .btn-lg svg { @apply size-8; }
 
   /* Iconen wisselen via attributen (JS zet aria-pressed / data-state) */

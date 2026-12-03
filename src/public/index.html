@@ -24,7 +24,10 @@
         <p class="hidden text-hua-muted sm:block" data-i18n="subtitle">Een boottocht uit 1929, van de Gaardbrug naar de Stadhuisbrug</p>
       </div>
       <div class="flex items-center gap-2">
-        <button id="btn-lang" class="btn" type="button" data-i18n="lang">EN</button>
+        <button id="btn-lang" class="btn" type="button" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>
+          <span id="btn-lang-label"></span>
+        </button>
         <button id="btn-sound" class="btn" type="button" aria-pressed="false" data-i18n-label="mute" aria-label="Geluid aan/uit">
           <svg class="icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
           <svg class="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/></svg>
@@ -95,6 +98,12 @@
       <li class="flex items-center gap-3"><span class="code-badge" data-type="locatie">1a</span><span data-i18n="legendPlace">Plek langs de gracht</span></li>
     </ul>
     <button class="btn btn-lg btn-red w-full" type="button" data-close data-i18n="start">Start</button>
+  </dialog>
+
+  <dialog id="dlg-lang" class="modal" aria-labelledby="lang-title">
+    <h2 id="lang-title" class="text-fluid-lg mb-5 font-bold" data-i18n="chooseLang">Kies je taal</h2>
+    <ul id="lang-list" class="mb-6 grid gap-2 sm:grid-cols-2"></ul>
+    <button class="btn btn-lg" type="button" data-close data-i18n="close">Sluiten</button>
   </dialog>
 
   <dialog id="dlg-colofon" class="modal" aria-labelledby="colofon-title">

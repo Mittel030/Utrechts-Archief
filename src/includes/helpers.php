@@ -30,16 +30,16 @@ function redirect(string $url): never
     exit;
 }
 
-/** Eenmalige melding (bijv. 'Opgeslagen') via de sessie. */
-function flash(?string $message = null): ?string
+/** Eenmalige melding via de sessie. Type 'ok' (groen) of 'error' (rood). Zonder tekst: ophalen. */
+function flash(?string $message = null, string $type = 'ok'): ?array
 {
     if ($message !== null) {
-        $_SESSION['flash'] = $message;
+        $_SESSION['flash'] = ['text' => $message, 'type' => $type];
         return null;
     }
     $msg = $_SESSION['flash'] ?? null;
     unset($_SESSION['flash']);
-    return $msg;
+    return is_array($msg) ? $msg : null;
 }
 
 /** Validatiehulpjes – altijd op de server controleren. */

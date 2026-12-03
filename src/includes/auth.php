@@ -42,6 +42,15 @@ function requireLogin(?string $role = null): array
     if ($user === null) {
         redirect('login.php');
     }
+    // Elke keer vers uit de database: een verwijderde of gedegradeerde gebruiker verliest meteen zijn rechten
+    $stmt = db()->prepare('SELECT id, name, email, role FROM users WHERE id = ?');
+    $stmt->execute([$user['id']]);
+    $user = $stmt->fetch();
+    if (!$user) {
+        logout();
+        redirect('login.php');
+    }
+    $_SESSION['user'] = $user;
     if ($role !== null && $user['role'] !== $role) {
         http_response_code(403);
         exit('Geen toegang.');

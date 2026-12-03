@@ -1,5 +1,6 @@
 // Korte geluidseffecten (tap, point, bridge) + dempknop. Geen muziek (wens HUA).
 // Browsers staan geluid pas toe na de eerste aanraking; play() faalt daarvoor stil.
+// Het icoon op de knop wisselt via CSS op aria-pressed.
 
 const btn = document.getElementById('btn-sound');
 const sounds = {};
@@ -17,10 +18,11 @@ export function onMuteChange(fn) {
   listeners.push(fn);
 }
 
+export const isMuted = () => muted;
+
 export function setMuted(value) {
   muted = value;
   btn.setAttribute('aria-pressed', String(muted));
-  btn.textContent = muted ? '🔇' : '🔊';
   listeners.forEach((fn) => fn(muted));
 }
 

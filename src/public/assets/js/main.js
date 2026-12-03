@@ -30,6 +30,9 @@ function setActive(loc) {
 function goTo(loc) {
   sound.play('tap');
   video.seek(loc.start_time);
+  // Direct bijwerken, ook als de video (nog) niet geladen is en niet kan spoelen
+  map.update(loc.start_time);
+  setActive(loc);
 }
 
 function step(dir) {
@@ -76,7 +79,7 @@ async function start() {
     i18n.setLang(next);
     await loadTexts(next);
     minimap.render({ locations, onSelect: goTo });
-    // TODO: kaart-tooltips ook vertalen
+    map.setLocations(locations);
     activeId = null;
     setActive(locationAt(video.element.currentTime));
   });
@@ -95,10 +98,11 @@ async function start() {
   });
 
   i18n.setLang('nl');
+  setActive(locationAt(video.element.currentTime) ?? locations[0]);
   modal.open('dlg-intro');
 }
 
 start().catch((err) => {
   console.error(err);
-  document.getElementById('info-title').textContent = 'De app kon niet laden. Probeer het later opnieuw.';
+  document.getElementById('info-title').textContent = i18n.t('loadError');
 });

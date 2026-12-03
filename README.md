@@ -4,7 +4,7 @@ Interactieve webapp + CMS voor de tentoonstelling *Ontmoet de Oudegracht* van He
 Film uit 1929 (Gaardbrug → Stadhuisbrug) met een meelopende kaart, info per punt en een eigen CMS.
 Het volledige ontwerp staat in het Technisch Ontwerp (`docs/`).
 
-**Team:** Mittel & Bas · **Opdrachtgever:** Ellen Blom (HUA) · **Eindpresentatie:** ma 7 december 2026, HUA
+**Team:** Mittel & Bas · **Opdrachtgever:** Ellen Blom (HUA) · **Eindpresentatie:** wo 9 december 2026, HUA
 
 ## Stack
 HTML · Tailwind CSS v4 (standalone CLI, geen Node) · vanilla JS (ES-modules) · Leaflet 1.9 · PHP 8.2+ (geen framework) · MySQL via PDO
@@ -12,10 +12,12 @@ HTML · Tailwind CSS v4 (standalone CLI, geen Node) · vanilla JS (ES-modules) �
 ## Lokaal draaien (school-Docker in `C:\Docker`)
 1. Zet Docker aan: `docker compose up -d` in `C:\Docker` (vanuit PowerShell).
 2. Database: importeer `database/schema.sql` en daarna `database/seed.sql` in phpMyAdmin.
+   Kopieer de archiefbeelden uit de seed naar uploads (PowerShell, vanuit de repo-root):
+   `Copy-Item database/seed-images/*.jpg src/public/uploads/`
 3. Config: kopieer `src/includes/config.example.php` naar `src/includes/config.php` (host `mysql_db`, user/pass `root`).
 4. Video: zet `oudegracht-1929.mp4` in `src/public/assets/video/` (staat niet in Git, te groot).
 5. CSS bouwen: download de [Tailwind standalone CLI](https://github.com/tailwindlabs/tailwindcss/releases/latest) (`tailwindcss-windows-x64.exe`, hernoem naar `tailwindcss.exe`, zet in de repo-root) en draai
-   `./tailwindcss.exe -i src/public/assets/css/input.css -o src/public/assets/css/output.css --watch`
+   `./tailwindcss.exe -i src/public/assets/css/input.css -o src/public/assets/css/output.css --minify --watch`
    en commit `output.css`.
 6. CMS-account aanmaken:
    `docker exec -it fpm php /var/www/html/Utrechts-Archief/tools/create-admin.php "Naam" jij@voorbeeld.nl admin`
@@ -37,20 +39,34 @@ src/public/      webroot
   uploads/       via het CMS (PHP uitvoeren geblokkeerd)
 ```
 
-## Status van de basis
+## Status
 | Onderdeel | Status |
 |---|---|
-| Database (7 tabellen) + seed | ✅ basis, **seed-tijden/coördinaten zijn placeholders** |
+| Database (7 tabellen) + seed met echte content (8 punten, 22 archiefbeelden, NL/EN) | ✅ |
 | API: locations, route, settings | ✅ |
-| Webapp: video ↔ kaart ↔ infopaneel ↔ minimap synchroon | ✅ basis |
-| Intro, colofon, beeld-pop-up, geluid, taal, demomodus | ✅ basis |
-| CMS: login (rate-limit, CSRF, sessie-timeout), dashboard, locatie bewerken | ✅ basis |
-| CMS: video + "Gebruik huidige tijd", positie via kaart | ⬜ |
-| CMS: beelden uploaden (finfo, 5 MB, random naam), sorteren | ⬜ |
-| CMS: route, instellingen, geluiden, gebruikers (admin) | ⬜ |
-| Huisstijl HUA (kleuren/font/logo in `@theme`), boot-icoon | ⬜ |
-| Echte content uit bronmateriaal | ⬜ |
-| Testplan T01–T22, testrapport | ⬜ |
+| Webapp: video ↔ kaart ↔ infopaneel ↔ minimap synchroon | ✅ |
+| Intro, colofon, beeld-pop-up, geluid, taal, demomodus | ✅ |
+| Huisstijl HUA (kleuren/lettertype van hetutrechtsarchief.nl, logo, boot-icoon) | ✅ |
+| CMS: login (rate-limit, CSRF, sessie-timeout), dashboard met ontbrekende onderdelen | ✅ |
+| CMS: locatie bewerken met video + "Gebruik huidige tijd" en positie via de kaart | ✅ |
+| CMS: beelden uploaden (finfo, 5 MB, random naam), bewerken, volgorde, verwijderen | ✅ |
+| CMS: route uitzetten op de kaart, alle tijden omrekenen naar de videolengte | ✅ |
+| CMS: teksten/instellingen, geluiden, gebruikers (admin) | ✅ |
+| **Tijden in de seed zijn verdeeld over 180 s** – met de echte video bijstellen (zie hieronder) | ⬜ |
+| Geluidseffecten (mp3/ogg) uploaden via CMS > Geluiden | ⬜ |
+| Ondertiteling `oudegracht-1929.nl.vtt` | ⬜ |
+| Testplan T01–T22 doorlopen, testrapport | ⬜ |
+
+### Tijden goedzetten met de echte video
+1. Zet `oudegracht-1929.mp4` in `src/public/assets/video/`.
+2. CMS > **Route** > *Tijden aanpassen aan de film*: de echte lengte staat al ingevuld zodra de video geladen is. Klik **Tijden omrekenen**.
+3. Loop daarna per locatie langs (CMS > Locaties > Bewerken) en zet start/eind precies met **Gebruik huidige tijd**.
+4. Verfijn waar nodig de route: pauzeer de film en klik op de kaart waar de boot vaart.
+
+### Bronnen content
+Teksten: *Bronmateriaal_en_info.pdf* (HUA). Beelden: miniaturen van hetutrechtsarchief.nl (link per beeld in de database).
+Coördinaten: OpenStreetMap (bruggen exact, tussenliggende plekken geschat).
+Lettertype: Akzidenz-Grotesk Next (HUA) is betaald; zonder licentie valt de app terug op Helvetica/Arial.
 
 ## Afspraken
 - Elke dag committen en pushen; werk op een eigen branch (`feature/...`) en merge via een pull request.

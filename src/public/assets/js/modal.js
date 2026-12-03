@@ -5,6 +5,7 @@ const lastFocus = new WeakMap();
 
 export function open(id) {
   const dlg = document.getElementById(id);
+  if (dlg.open) return;
   lastFocus.set(dlg, document.activeElement);
   dlg.showModal();
   dlg.querySelector('[data-close]')?.focus();
@@ -28,8 +29,10 @@ export function init() {
 }
 
 export function showImage(img) {
-  document.getElementById('dlg-image-img').src = img.src;
-  document.getElementById('dlg-image-img').alt = img.alt;
+  const el = document.getElementById('dlg-image-img');
+  el.src = img.src;
+  el.alt = img.alt;
+  document.getElementById('dlg-image-alt').textContent = img.alt ?? '';
   document.getElementById('dlg-image-caption').textContent = img.caption ?? '';
   open('dlg-image');
 }

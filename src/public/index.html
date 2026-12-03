@@ -4,73 +4,115 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ontmoet de Oudegracht – Het Utrechts Archief</title>
+  <meta name="theme-color" content="#d72f19">
+  <link rel="icon" href="assets/img/boot.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="assets/css/output.css">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
   <script type="module" src="assets/js/main.js"></script>
 </head>
-<body class="h-dvh overflow-hidden bg-hua-paper text-hua-ink">
+<body class="h-dvh overflow-hidden bg-hua-grey font-sans text-hua-ink">
   <div class="grid h-full grid-rows-[auto_1fr_auto]">
 
     <!-- Bovenbalk: logo, titel, taal, geluid, colofon -->
-    <header class="flex items-center gap-4 bg-hua-ink px-4 py-2 text-white">
-      <img src="assets/img/logo-hua.svg" alt="Het Utrechts Archief" class="h-10">
-      <h1 class="flex-1 text-fluid-xl font-bold" data-i18n="title">Ontmoet de Oudegracht</h1>
-      <button id="btn-lang"    class="btn" type="button" data-i18n="lang">EN</button>
-      <button id="btn-sound"   class="btn" type="button" aria-pressed="false" data-i18n-label="mute" aria-label="Geluid uit">🔊</button>
-      <button id="btn-colofon" class="btn" type="button" data-i18n="colofon">Colofon</button>
+    <header class="flex items-stretch gap-3 border-b border-hua-line bg-white pr-3">
+      <div class="flex shrink-0 items-center bg-hua-red px-3 py-2">
+        <img src="assets/img/logo-hua.svg" alt="Het Utrechts Archief" class="size-12 lg:size-16 2xl:size-20">
+      </div>
+      <div class="flex min-w-0 flex-1 flex-col justify-center py-2">
+        <h1 class="text-fluid-xl font-bold" data-i18n="title">Ontmoet de Oudegracht</h1>
+        <p class="hidden text-hua-muted sm:block" data-i18n="subtitle">Een boottocht uit 1929, van de Gaardbrug naar de Stadhuisbrug</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-lang" class="btn" type="button" data-i18n="lang">EN</button>
+        <button id="btn-sound" class="btn" type="button" aria-pressed="false" data-i18n-label="mute" aria-label="Geluid aan/uit">
+          <svg class="icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
+          <svg class="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/></svg>
+        </button>
+        <button id="btn-colofon" class="btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-5M12 8h.01"/></svg>
+          <span class="hidden md:inline" data-i18n="colofon">Colofon</span>
+        </button>
+      </div>
     </header>
 
-    <!-- Hoofdgedeelte: video links (2/3), kaart + info rechts -->
-    <main class="grid min-h-0 gap-2 p-2 lg:grid-cols-[2fr_1fr] overflow-y-auto lg:overflow-hidden">
-      <section class="flex min-h-0 flex-col gap-2" aria-label="Film">
-        <video id="video" class="min-h-0 w-full flex-1 bg-black object-contain" preload="auto" playsinline>
-          <source src="assets/video/oudegracht-1929.mp4" type="video/mp4">
-          <track kind="subtitles" src="assets/video/oudegracht-1929.nl.vtt" srclang="nl" label="Nederlands" default>
-        </video>
-        <div class="flex justify-center gap-4">
-          <button id="btn-prev" class="btn btn-lg" type="button" data-i18n-label="prev" aria-label="Vorig punt">‹</button>
-          <button id="btn-play" class="btn btn-lg" type="button" data-i18n-label="play" aria-label="Afspelen">▶</button>
-          <button id="btn-next" class="btn btn-lg" type="button" data-i18n-label="next" aria-label="Volgend punt">›</button>
+    <!-- Hoofdgedeelte: video links (2/3), kaart + info rechts; op kleine schermen onder elkaar -->
+    <main class="grid min-h-0 gap-3 overflow-y-auto p-3 lg:grid-cols-[2fr_1fr] lg:overflow-hidden 2xl:gap-4 2xl:p-4">
+      <section class="flex min-h-0 flex-col gap-3" aria-label="Film" data-i18n-label="film">
+        <div class="relative min-h-0 flex-1 overflow-hidden rounded-2xl bg-black shadow">
+          <video id="video" class="aspect-video size-full object-contain lg:aspect-auto" preload="auto" playsinline>
+            <source src="assets/video/oudegracht-1929.mp4" type="video/mp4">
+            <track kind="subtitles" src="assets/video/oudegracht-1929.nl.vtt" srclang="nl" label="Nederlands" default>
+          </video>
+          <span class="pointer-events-none absolute top-3 left-3 rounded-full bg-black/60 px-3 py-1 font-bold text-white">1929</span>
+        </div>
+        <div class="flex items-center justify-center gap-4">
+          <button id="btn-prev" class="btn btn-lg" type="button" data-i18n-label="prev" aria-label="Vorig punt">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <button id="btn-play" class="btn btn-lg btn-red min-w-24 2xl:min-w-28" type="button" data-state="paused" aria-label="Afspelen">
+            <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
+            <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+          </button>
+          <button id="btn-next" class="btn btn-lg" type="button" data-i18n-label="next" aria-label="Volgend punt">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
         </div>
       </section>
 
-      <section class="grid min-h-0 grid-rows-[1fr_1fr] gap-2">
-        <div id="map" class="min-h-64 rounded" aria-label="Kaart van de route"></div>
-        <article id="infopanel" class="overflow-y-auto rounded bg-white p-4" aria-live="polite">
-          <h2 id="info-title" class="text-fluid-lg font-bold"></h2>
-          <p id="info-body" class="mt-2"></p>
-          <ul id="info-images" class="mt-4 grid grid-cols-2 gap-2"></ul>
+      <section class="grid min-h-0 gap-3 lg:grid-rows-[minmax(0,1fr)_minmax(0,1fr)] 2xl:gap-4">
+        <div id="map" class="min-h-72 overflow-hidden rounded-2xl shadow ring-1 ring-hua-line lg:min-h-0" role="region" aria-label="Kaart van de route" data-i18n-label="map"></div>
+        <article id="infopanel" class="min-h-0 overflow-y-auto rounded-2xl bg-white p-5 shadow 2xl:p-7" aria-live="polite">
+          <div class="flex items-start gap-3">
+            <span id="info-code" class="code-badge mt-1 empty:hidden"></span>
+            <h2 id="info-title" class="text-fluid-lg font-bold"></h2>
+          </div>
+          <p id="info-body" class="text-fluid-base mt-3 whitespace-pre-line"></p>
+          <ul id="info-images" class="mt-4 grid grid-cols-2 gap-3 xl:grid-cols-3"></ul>
         </article>
       </section>
     </main>
 
-    <!-- Minimap: voortgangsbalk met punten -->
-    <nav id="minimap" class="relative mx-2 mb-2 h-14 touch-none rounded bg-hua-ink/10" aria-label="Punten langs de route">
-      <div id="minimap-progress" class="absolute inset-y-0 left-0 bg-hua-red/30"></div>
-      <ol id="minimap-points" class="absolute inset-0"></ol>
+    <!-- Minimap: route als lijn met haltes; tikken springt, slepen spoelt -->
+    <nav class="flex items-center gap-4 border-t border-hua-line bg-white px-4 py-2" aria-label="Punten langs de route" data-i18n-label="minimap">
+      <span class="hidden shrink-0 text-sm font-bold text-hua-muted md:block">Gaardbrug</span>
+      <div id="minimap" class="relative mx-6 h-16 flex-1 touch-none 2xl:h-20">
+        <div class="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 rounded-full bg-hua-line"></div>
+        <div id="minimap-progress" class="absolute top-1/2 left-0 h-2 -translate-y-1/2 rounded-full bg-hua-red"></div>
+        <ol id="minimap-points" class="absolute inset-0"></ol>
+      </div>
+      <span class="hidden shrink-0 text-sm font-bold text-hua-muted md:block">Stadhuisbrug</span>
     </nav>
   </div>
 
   <!-- Pop-ups -->
   <dialog id="dlg-intro" class="modal" aria-labelledby="intro-title">
-    <h2 id="intro-title" class="text-fluid-lg font-bold" data-i18n="introTitle">Welkom!</h2>
-    <p id="intro-text" class="my-4"></p>
-    <button class="btn btn-lg" type="button" data-close data-i18n="start">Start</button>
+    <div class="mb-6 inline-flex bg-hua-red p-3"><img src="assets/img/logo-hua.svg" alt="" class="size-16"></div>
+    <h2 id="intro-title" class="text-fluid-xl font-bold" data-i18n="introTitle">Welkom!</h2>
+    <p id="intro-text" class="text-fluid-base my-5"></p>
+    <ul class="mb-8 space-y-2 text-hua-muted">
+      <li class="flex items-center gap-3"><span class="code-badge" data-type="brug">1</span><span data-i18n="legendBridge">Brug</span></li>
+      <li class="flex items-center gap-3"><span class="code-badge" data-type="locatie">1a</span><span data-i18n="legendPlace">Plek langs de gracht</span></li>
+    </ul>
+    <button class="btn btn-lg btn-red w-full" type="button" data-close data-i18n="start">Start</button>
   </dialog>
 
   <dialog id="dlg-colofon" class="modal" aria-labelledby="colofon-title">
+    <div class="mb-6 inline-flex bg-hua-red p-3"><img src="assets/img/logo-hua.svg" alt="Het Utrechts Archief" class="size-16"></div>
     <h2 id="colofon-title" class="text-fluid-lg font-bold" data-i18n="colofon">Colofon</h2>
-    <p id="colofon-text" class="my-4"></p>
-    <button class="btn" type="button" data-close data-i18n="close">Sluiten</button>
+    <p id="colofon-text" class="text-fluid-base my-5 whitespace-pre-line"></p>
+    <button class="btn btn-lg" type="button" data-close data-i18n="close">Sluiten</button>
   </dialog>
 
-  <dialog id="dlg-image" class="modal max-w-[90vw]">
+  <dialog id="dlg-image" class="modal w-auto max-w-[94vw]" aria-labelledby="dlg-image-alt">
     <figure>
-      <img id="dlg-image-img" src="" alt="" class="max-h-[75vh]">
-      <figcaption id="dlg-image-caption" class="mt-2"></figcaption>
+      <img id="dlg-image-img" src="" alt="" class="mx-auto max-h-[65dvh] w-auto rounded-lg">
+      <figcaption class="mt-4 max-w-2xl">
+        <p id="dlg-image-alt" class="text-fluid-base font-bold"></p>
+        <p id="dlg-image-caption" class="mt-1 text-hua-muted"></p>
+      </figcaption>
     </figure>
-    <button class="btn mt-4" type="button" data-close data-i18n="close">Sluiten</button>
+    <button class="btn btn-lg mt-6" type="button" data-close data-i18n="close">Sluiten</button>
   </dialog>
 </body>
 </html>

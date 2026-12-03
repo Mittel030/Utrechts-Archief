@@ -24,22 +24,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 layout_start('Inloggen'); ?>
-    <h1 class="mb-6 text-2xl font-bold">CMS – Inloggen</h1>
-    <form method="post" class="space-y-4" novalidate>
-      <?= csrf_field() ?>
-      <?php if ($error): ?>
-        <p role="alert" class="rounded bg-red-100 p-3 text-red-900"><?= e($error) ?></p>
-      <?php endif; ?>
-      <div>
-        <label for="email" class="block font-medium">E-mail</label>
-        <input id="email" name="email" type="email" required autocomplete="username"
-               value="<?= e($email) ?>" class="w-full rounded border p-2">
+    <div class="mt-[10vh] overflow-hidden rounded-2xl bg-white shadow-lg ring-1 ring-hua-line">
+      <div class="flex items-center gap-4 bg-hua-red p-5 text-white">
+        <img src="../assets/img/logo-hua.svg" alt="Het Utrechts Archief" class="size-14">
+        <p class="font-bold leading-tight">Ontmoet de Oudegracht<br><span class="font-normal">Beheer</span></p>
       </div>
-      <div>
-        <label for="password" class="block font-medium">Wachtwoord</label>
-        <input id="password" name="password" type="password" required autocomplete="current-password"
-               class="w-full rounded border p-2">
-      </div>
-      <button class="w-full rounded bg-stone-900 p-3 font-bold text-white">Inloggen</button>
-    </form>
+      <form method="post" class="space-y-4 p-6" novalidate>
+        <h1 class="text-2xl font-bold">Inloggen</h1>
+        <?= csrf_field() ?>
+        <?php if ($error): ?>
+          <p role="alert" class="rounded-lg border-l-4 border-hua-red bg-red-50 p-3 font-medium text-hua-red"><?= e($error) ?></p>
+        <?php endif; ?>
+        <div>
+          <label for="email" class="mb-1 block font-bold">E-mail</label>
+          <input id="email" name="email" type="email" required autocomplete="username"
+                 value="<?= e($email) ?>" class="input">
+        </div>
+        <div>
+          <label for="password" class="mb-1 block font-bold">Wachtwoord</label>
+          <input id="password" name="password" type="password" required autocomplete="current-password" class="input">
+        </div>
+        <button class="btn btn-lg btn-red w-full">Inloggen</button>
+      </form>
+    </div>
 <?php layout_end();

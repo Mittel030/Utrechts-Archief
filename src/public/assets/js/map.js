@@ -1,9 +1,12 @@
 // Leaflet-kaart: route, markers per locatie en de bootpositie.
+// Teksten uit de database gaan als DOM-element met textContent naar Leaflet, nooit als HTML-string.
 /* global L */
 
 let map;
 let boat;
+let boatImg;
 let route = [];
+let routeBounds = null;
 const markers = new Map(); // location.id -> marker
 
 /** Bootpositie op tijd t: lineair tussen de twee routepunten rond t (TO §7). */
@@ -26,9 +29,34 @@ export function positionAt(t) {
   return { lat: a.lat + (b.lat - a.lat) * f, lng: a.lng + (b.lng - a.lng) * f };
 }
 
+/** Vaarrichting in graden (0 = noord), voor het draaien van het boot-icoon. */
+function headingAt(t) {
+  const a = positionAt(Math.max(0, t - 1.5));
+  const b = positionAt(t + 1.5);
+  if (!a || !b || (a.lat === b.lat && a.lng === b.lng)) return null;
+  const dy = b.lat - a.lat;
+  const dx = (b.lng - a.lng) * Math.cos((a.lat * Math.PI) / 180);
+  return (Math.atan2(dx, dy) * 180) / Math.PI;
+}
+
+function label(loc) {
+  const el = document.createElement('span');
+  el.textContent = `${loc.code}. ${loc.title}`;
+  return el;
+}
+
+function markerIcon(loc) {
+  const el = document.createElement('span');
+  el.className = 'map-marker';
+  el.dataset.type = loc.type;
+  el.textContent = loc.code;
+  const size = loc.type === 'brug' ? 38 : 30;
+  return L.divIcon({ html: el, className: 'map-icon', iconSize: [size, size] });
+}
+
 export function init({ routePoints, locations, onSelect }) {
   route = routePoints;
-  map = L.map('map', { zoomControl: true, tap: true }).setView([52.0895, 5.1212], 16);
+  map = L.map('map', { zoomControl: true, tap: true }).setView([52.0904, 5.1205], 17);
 
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
@@ -36,34 +64,54 @@ export function init({ routePoints, locations, onSelect }) {
   }).addTo(map);
 
   if (route.length) {
-    L.polyline(route.map((p) => [p.lat, p.lng]), { color: '#a0785a', weight: 5 }).addTo(map);
+    const line = route.map((p) => [p.lat, p.lng]);
+    L.polyline(line, { color: '#ffffff', weight: 10, opacity: 0.9 }).addTo(map);
+    L.polyline(line, { color: '#247065', weight: 5, dashArray: '2 8', lineCap: 'round' }).addTo(map);
+    routeBounds = L.latLngBounds(line);
+    map.fitBounds(routeBounds, { padding: [30, 30] });
   }
 
   for (const loc of locations) {
     if (loc.lat == null || loc.lng == null) continue;
-    const marker = L.circleMarker([loc.lat, loc.lng], {
-      radius: loc.type === 'brug' ? 12 : 9,
-      color: '#1d1d1b',
-      fillColor: '#ffffff',
-      fillOpacity: 1,
-      weight: 3,
-    })
-      .bindTooltip(`${loc.code}. ${loc.title}`)
+    const marker = L.marker([loc.lat, loc.lng], { icon: markerIcon(loc), keyboard: true, title: `${loc.code}. ${loc.title}` })
+      .bindTooltip(label(loc), { direction: 'right', offset: [16, 0] })
       .on('click', () => onSelect(loc))
       .addTo(map);
     markers.set(loc.id, marker);
   }
 
-  // TODO: eigen boot-icoon (L.icon met een svg in assets/img/)
-  boat = L.circleMarker(route[0] ? [route[0].lat, route[0].lng] : map.getCenter(), {
-    radius: 10, color: '#c8102e', fillColor: '#c8102e', fillOpacity: 1,
+  boatImg = document.createElement('img');
+  boatImg.src = 'assets/img/boot.svg';
+  boatImg.alt = '';
+  boatImg.width = 40;
+  boatImg.height = 40;
+  boat = L.marker(route[0] ? [route[0].lat, route[0].lng] : map.getCenter(), {
+    icon: L.divIcon({ html: boatImg, className: 'map-icon', iconSize: [40, 40] }),
+    interactive: false,
+    keyboard: false,
+    zIndexOffset: 2000,
   }).addTo(map);
+
+  // Kaart opnieuw meten en de route weer passend maken als het scherm draait of de indeling verandert
+  new ResizeObserver(() => {
+    map.invalidateSize();
+    if (routeBounds) map.fitBounds(routeBounds, { padding: [30, 30] });
+  }).observe(document.getElementById('map'));
+}
+
+/** Na een taalwissel: tooltips met de nieuwe titels. */
+export function setLocations(locations) {
+  for (const loc of locations) {
+    markers.get(loc.id)?.setTooltipContent(label(loc));
+  }
 }
 
 export function update(t) {
   const pos = positionAt(t);
   if (!pos || !boat) return;
   boat.setLatLng([pos.lat, pos.lng]);
+  const heading = headingAt(t);
+  if (heading !== null) boatImg.style.transform = `rotate(${heading}deg)`;
   if (!map.getBounds().pad(-0.2).contains(boat.getLatLng())) {
     map.panTo(boat.getLatLng(), { animate: true });
   }
@@ -71,6 +119,8 @@ export function update(t) {
 
 export function setActive(locationId) {
   for (const [id, marker] of markers) {
-    marker.setStyle({ fillColor: id === locationId ? '#c8102e' : '#ffffff' });
+    const active = id === locationId;
+    marker.getElement()?.querySelector('.map-marker')?.classList.toggle('is-active', active);
+    marker.setZIndexOffset(active ? 1000 : 0);
   }
 }

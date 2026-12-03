@@ -1,6 +1,7 @@
 // Afspelen, pauzeren, spoelen en de tijd doorgeven.
 // De video is de "klok" van de app: tijdens afspelen sturen we elke frame (requestAnimationFrame)
 // de huidige tijd door, zodat de boot vloeiend beweegt (timeupdate komt maar ~4x per seconde).
+import { t, onChange } from './i18n.js';
 
 const video = document.getElementById('video');
 const playBtn = document.getElementById('btn-play');
@@ -18,6 +19,13 @@ function emit() {
 function loop() {
   emit();
   rafId = requestAnimationFrame(loop);
+}
+
+/** Knop toont het icoon en de tekst van wat er gebeurt als je erop tikt. */
+function updateButton() {
+  const playing = !video.paused;
+  playBtn.dataset.state = playing ? 'playing' : 'paused';
+  playBtn.setAttribute('aria-label', t(playing ? 'pause' : 'play'));
 }
 
 export function play() {
@@ -45,18 +53,17 @@ export const element = video;
 
 export function init() {
   video.addEventListener('play', () => {
-    playBtn.textContent = '❚❚';
-    playBtn.setAttribute('aria-label', 'Pauzeren');
+    updateButton();
     cancelAnimationFrame(rafId);
     loop();
   });
   video.addEventListener('pause', () => {
-    playBtn.textContent = '▶';
-    playBtn.setAttribute('aria-label', 'Afspelen');
+    updateButton();
     cancelAnimationFrame(rafId);
     emit();
   });
   video.addEventListener('seeked', emit);
   video.addEventListener('loadedmetadata', emit);
-  playBtn.addEventListener('click', toggle);
+  playBtn.addEventListener('click', () => toggle()?.catch?.(() => {}));
+  onChange(updateButton);
 }

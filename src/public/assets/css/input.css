@@ -1,32 +1,91 @@
 /* Tailwind v4 – compileren met de standalone CLI (geen Node nodig):
-   tailwindcss -i src/public/assets/css/input.css -o src/public/assets/css/output.css --watch
-   (draai dit vanuit de repo-root) */
+   ./tailwindcss.exe -i src/public/assets/css/input.css -o src/public/assets/css/output.css --minify
+   (draai dit vanuit de repo-root; tijdens het bouwen --watch erachter) */
 @import "tailwindcss";
 @source "../../";          /* scant index.html + js/ */
 @source "../../cms/";      /* scant CMS-pagina's */
 
-/* HUA-huisstijl – TODO: echte kleuren/lettertype uit de huisstijlmanual overnemen */
+/* HUA-huisstijl – overgenomen van hetutrechtsarchief.nl (kleuren + lettertype).
+   Akzidenz-Grotesk Next is een betaald lettertype; zonder licentie vallen we terug op Helvetica/Arial. */
 @theme {
-  --color-hua-ink: #1d1d1b;
-  --color-hua-red: #c8102e;
-  --color-hua-paper: #f4efe6;
+  --color-hua-red: #d72f19;        /* hoofdkleur HUA, wit erop: 4,9:1 */
+  --color-hua-red-dark: #b0240f;   /* hover/actief */
+  --color-hua-green: #247065;      /* tweede kleur HUA, wit erop: 6,4:1 */
+  --color-hua-green-light: #e3efed;
+  --color-hua-blue: #455cc7;       /* links en focus */
+  --color-hua-ink: #1d1d1b;        /* tekst */
+  --color-hua-muted: #5b5b57;      /* secundaire tekst, 7:1 op wit */
+  --color-hua-line: #e1e1e1;
+  --color-hua-grey: #f6f6f6;       /* achtergrond */
+  --color-hua-paper: #f4efe6;      /* papier/sepia, past bij de film */
   --color-hua-sepia: #a0785a;
-  --font-sans: "Source Sans 3", system-ui, sans-serif;
+  --font-sans: "akzidenz-grotesk-next", "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
-@utility text-fluid-lg { font-size: clamp(1.25rem, 1rem + 1vw, 2.25rem); }
-@utility text-fluid-xl { font-size: clamp(1.5rem, 1rem + 1.5vw, 3rem); }
+@utility text-fluid-base { font-size: clamp(1rem, 0.85rem + 0.4vw, 1.375rem); line-height: 1.55; }
+@utility text-fluid-lg { font-size: clamp(1.25rem, 1rem + 0.9vw, 2.25rem); line-height: 1.2; }
+@utility text-fluid-xl { font-size: clamp(1.375rem, 1rem + 1.2vw, 2.75rem); line-height: 1.1; }
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 4px solid var(--color-hua-blue); outline-offset: 3px; }
+}
 
 @layer components {
+  /* Knoppen: minimaal 48x48 (touch), op groot scherm groter */
   .btn {
-    @apply min-h-12 min-w-12 rounded bg-hua-ink px-4 font-bold text-white;
+    @apply inline-flex min-h-12 min-w-12 cursor-pointer items-center justify-center gap-2 rounded-full
+           bg-white px-4 font-bold text-hua-ink ring-1 ring-hua-line transition
+           active:scale-95 disabled:opacity-40;
   }
-  .btn-lg { @apply min-h-16 min-w-16 text-2xl; }
-  .btn:focus-visible { @apply outline-4 outline-offset-2 outline-hua-red; }
-  .modal { @apply m-auto rounded-lg p-6 backdrop:bg-black/60; }
-  .minimap-point { @apply absolute top-1/2 size-6 -translate-x-1/2 -translate-y-1/2 rounded-full bg-hua-ink; }
-  .minimap-point[aria-current="true"] { @apply size-8 bg-hua-red; }
+  .btn:hover { @apply bg-hua-grey; }
+  .btn-red { @apply bg-hua-red text-white ring-0; }
+  .btn-red:hover { @apply bg-hua-red-dark; }
+  .btn-lg { @apply min-h-16 min-w-16 text-xl 2xl:min-h-20 2xl:min-w-20; }
+  .btn svg { @apply size-6 shrink-0; }
+  .btn-lg svg { @apply size-8; }
+
+  /* Iconen wisselen via attributen (JS zet aria-pressed / data-state) */
+  #btn-play .icon-pause, #btn-play[data-state="playing"] .icon-play { display: none; }
+  #btn-play[data-state="playing"] .icon-pause { display: block; }
+  #btn-sound .icon-off, #btn-sound[aria-pressed="true"] .icon-on { display: none; }
+  #btn-sound[aria-pressed="true"] .icon-off { display: block; }
+
+  .modal {
+    @apply m-auto max-h-[90dvh] w-[min(42rem,92vw)] overflow-y-auto rounded-2xl bg-white p-6 text-hua-ink shadow-2xl
+           backdrop:bg-hua-ink/70 md:p-10;
+  }
+
+  /* Badge met het nummer uit het bronmateriaal: brug = rood, locatie = groen */
+  .code-badge {
+    @apply inline-flex min-w-10 items-center justify-center rounded-full px-2 py-1 text-base font-bold text-white;
+  }
+  .code-badge[data-type="brug"] { @apply bg-hua-red; }
+  .code-badge[data-type="locatie"] { @apply bg-hua-green; }
+
+  /* Minimap: lijn met haltes */
+  .minimap-point {
+    @apply absolute top-1/2 flex size-9 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center
+           rounded-full border-2 border-white bg-hua-green text-xs font-bold text-white shadow transition-transform
+           2xl:size-11 2xl:text-sm;
+  }
+  .minimap-point[data-type="brug"] { @apply size-11 bg-hua-red text-sm 2xl:size-14 2xl:text-base; }
+  .minimap-point[aria-current="true"] { @apply scale-125 ring-4 ring-hua-ink/30; }
+
+  /* Kaartmarkers (Leaflet divIcon) */
+  .map-marker {
+    @apply flex size-full items-center justify-center rounded-full border-[3px] border-white text-xs font-bold text-white shadow-md transition-transform;
+  }
+  .map-marker[data-type="brug"] { @apply bg-hua-red text-sm; }
+  .map-marker[data-type="locatie"] { @apply bg-hua-green; }
+  .map-marker.is-active { @apply scale-125 ring-4 ring-hua-ink/40; }
 }
+
+/* Leaflet in huisstijl, met grotere zoomknoppen voor touch */
+.leaflet-container { font-family: var(--font-sans); background: var(--color-hua-grey); }
+.leaflet-tooltip { font-family: var(--font-sans); font-weight: 700; }
+.leaflet-div-icon.map-icon { background: none; border: 0; }
+.leaflet-touch .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; font-size: 22px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

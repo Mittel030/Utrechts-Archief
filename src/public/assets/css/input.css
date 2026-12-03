@@ -79,6 +79,24 @@
   .map-marker[data-type="brug"] { @apply bg-hua-red text-sm; }
   .map-marker[data-type="locatie"] { @apply bg-hua-green; }
   .map-marker.is-active { @apply scale-125 ring-4 ring-hua-ink/40; }
+
+  /* CMS */
+  .card { @apply rounded-2xl bg-white p-5 shadow-sm ring-1 ring-hua-line md:p-6; }
+  .input {
+    @apply block w-full rounded-lg border-2 border-hua-line bg-white px-3 py-2 text-base text-hua-ink
+           focus:border-hua-blue focus:outline-none aria-[invalid=true]:border-hua-red;
+  }
+  .choice {
+    @apply inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-lg border-2 border-hua-line bg-white px-3 font-medium
+           has-[:checked]:border-hua-ink has-[:checked]:bg-hua-grey;
+  }
+  .choice input { @apply size-5 accent-hua-red; }
+  .table { @apply w-full border-collapse text-left; }
+  .table th { @apply border-b-2 border-hua-line px-3 py-2 text-sm font-bold text-hua-muted; }
+  .table td { @apply border-b border-hua-line px-3 py-3 align-middle; }
+  .pill { @apply inline-flex items-center rounded-full px-3 py-1 text-sm font-bold; }
+  .pill-ok { @apply bg-hua-green-light text-hua-green; }
+  .pill-draft { @apply bg-hua-grey text-hua-muted ring-1 ring-hua-line; }
 }
 
 /* Leaflet in huisstijl, met grotere zoomknoppen voor touch */

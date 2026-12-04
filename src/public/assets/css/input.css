@@ -43,6 +43,7 @@
   .btn-red:hover { @apply bg-hua-red-dark; }
   .btn-lg { @apply min-h-16 min-w-16 text-xl 2xl:min-h-20 2xl:min-w-20; }
   .btn svg { @apply size-6 shrink-0; }
+  #lang-list .btn[aria-pressed="true"] { @apply ring-[3px] ring-hua-red; }
   .btn-lg svg { @apply size-8; }
 
   /* Iconen wisselen via attributen (JS zet aria-pressed / data-state) */
@@ -72,13 +73,16 @@
   .minimap-point[data-type="brug"] { @apply size-11 bg-hua-red text-sm 2xl:size-14 2xl:text-base; }
   .minimap-point[aria-current="true"] { @apply scale-125 ring-4 ring-hua-ink/30; }
 
-  /* Kaartmarkers (Leaflet divIcon) */
+  /* Kaartmarkers (Leaflet divIcon): bruggen rood met nummer, plekken wit met groene rand */
   .map-marker {
-    @apply flex size-full items-center justify-center rounded-full border-[3px] border-white text-xs font-bold text-white shadow-md transition-transform;
+    @apply flex size-full cursor-pointer items-center justify-center rounded-full font-bold leading-none
+           shadow-[0_1px_4px_rgb(0_0_0/0.35)] transition-transform duration-200;
   }
-  .map-marker[data-type="brug"] { @apply bg-hua-red text-sm; }
-  .map-marker[data-type="locatie"] { @apply bg-hua-green; }
-  .map-marker.is-active { @apply scale-125 ring-4 ring-hua-ink/40; }
+  .map-marker[data-type="brug"] { @apply border-2 border-white bg-hua-red text-[13px] text-white; }
+  .map-marker[data-type="locatie"] { @apply border-[2.5px] border-hua-green bg-white text-[10px] text-hua-green; }
+  .map-marker:hover { @apply scale-110; }
+  .map-marker.is-active { @apply scale-[1.35] shadow-[0_0_0_5px_rgb(255_255_255/0.9),0_2px_10px_rgb(0_0_0/0.35)]; }
+  .map-marker[data-type="locatie"].is-active { @apply bg-hua-green text-white; }
 
   /* CMS */
   .card { @apply rounded-2xl bg-white p-5 shadow-sm ring-1 ring-hua-line md:p-6; }
@@ -100,10 +104,23 @@
 }
 
 /* Leaflet in huisstijl, met grotere zoomknoppen voor touch */
-.leaflet-container { font-family: var(--font-sans); background: var(--color-hua-grey); }
-.leaflet-tooltip { font-family: var(--font-sans); font-weight: 700; }
+.leaflet-container { font-family: var(--font-sans); background: #f3efe6; }
+/* Lichte kaart iets warmer (papierkleur), past bij de film uit 1929 */
+#map .leaflet-tile-pane { filter: saturate(0.35) sepia(0.25) contrast(0.9) brightness(1.06); }
 .leaflet-div-icon.map-icon { background: none; border: 0; }
-.leaflet-touch .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; font-size: 22px; }
+.leaflet-touch .leaflet-bar { border: 0; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 6px rgb(0 0 0 / 0.2); }
+.leaflet-touch .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; font-size: 22px; color: var(--color-hua-ink); }
+.leaflet-control-attribution { font-size: 10px; background: rgb(255 255 255 / 0.75) !important; }
+
+/* Naambordje bij een marker */
+.leaflet-tooltip.map-label {
+  padding: 4px 12px; border: 0; border-radius: 999px;
+  background: #fff; color: var(--color-hua-ink);
+  font-family: var(--font-sans); font-size: 13px; font-weight: 700; white-space: nowrap;
+  box-shadow: 0 1px 6px rgb(0 0 0 / 0.25);
+}
+.leaflet-tooltip.map-label::before { display: none; }
+.map-boat { filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.4)); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

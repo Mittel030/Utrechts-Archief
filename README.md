@@ -9,6 +9,7 @@ Het volledige ontwerp staat in het Technisch Ontwerp (`docs/`).
 ## Projectdocumenten
 - 📄 [Technisch Ontwerp – Ontmoet de Oudegracht (.docx)](docs/Technisch%20Ontwerp%20%E2%80%93%20Ontmoet%20de%20Oudegracht.docx)
 - 📋 [Trello-bord (planning & taken)](https://trello.com/b/iu7RP8ZY/ontmoet-de-oudegracht) · ook in [docs/planning-trello.md](docs/planning-trello.md)
+- 🎬 [Demonstratievideo – webapp en CMS (2:42)](docs/Demonstratievideo%20-%20Ontmoet%20de%20Oudegracht.webm) · open het bestand en klik op *View raw* / *Download* om af te spelen
 
 ## Stack
 HTML · Tailwind CSS v4 (standalone CLI, geen Node) · vanilla JS (ES-modules) · Leaflet 1.9 · PHP 8.2+ (geen framework) · MySQL via PDO

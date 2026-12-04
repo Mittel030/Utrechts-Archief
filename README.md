@@ -6,6 +6,10 @@ Het volledige ontwerp staat in het Technisch Ontwerp (`docs/`).
 
 **Team:** Mittel & Bas · **Opdrachtgever:** Ellen Blom (HUA) · **Eindpresentatie:** wo 9 december 2026, HUA
 
+## Projectdocumenten
+- 📄 [Technisch Ontwerp – Ontmoet de Oudegracht (.docx)](docs/Technisch%20Ontwerp%20%E2%80%93%20Ontmoet%20de%20Oudegracht.docx)
+- 📋 [Trello-bord (planning & taken)](https://trello.com/b/iu7RP8ZY/ontmoet-de-oudegracht)
+
 ## Stack
 HTML · Tailwind CSS v4 (standalone CLI, geen Node) · vanilla JS (ES-modules) · Leaflet 1.9 · PHP 8.2+ (geen framework) · MySQL via PDO
 

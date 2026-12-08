@@ -65,5 +65,7 @@ export function init() {
   video.addEventListener('seeked', emit);
   video.addEventListener('loadedmetadata', emit);
   playBtn.addEventListener('click', () => toggle()?.catch?.(() => {}));
+  // Klik/tik op de video zelf: afspelen of pauzeren, net als de afspeelknop.
+  video.addEventListener('click', () => toggle()?.catch?.(() => {}));
   onChange(updateButton);
 }

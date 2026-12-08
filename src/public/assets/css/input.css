@@ -5,6 +5,16 @@
 @source "../../";          /* scant index.html + js/ */
 @source "../../cms/";      /* scant CMS-pagina's */
 
+/* 'desk' = scherm breed én hoog genoeg voor de schermvullende opstelling (video links, kaart + tekst rechts).
+   Daaronder (telefoons, ook gekanteld) staat alles onder elkaar en scrolt de pagina gewoon. */
+@custom-variant desk (@media (min-width: 64rem) and (min-height: 34rem));
+
+/* Schermvullend zonder pagina-scroll alleen op 'desk'. 100vh als terugval voor browsers zonder dvh. */
+@media (min-width: 64rem) and (min-height: 34rem) {
+  .app-shell { height: 100vh; overflow: hidden; }
+  @supports (height: 100dvh) { .app-shell { height: 100dvh; } }
+}
+
 /* HUA-huisstijl – overgenomen van hetutrechtsarchief.nl (kleuren + lettertype).
    Akzidenz-Grotesk Next is een betaald lettertype; zonder licentie vallen we terug op Helvetica/Arial. */
 @theme {
@@ -22,6 +32,8 @@
   --font-sans: "akzidenz-grotesk-next", "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
+@utility text-fluid-sm { font-size: clamp(0.9rem, 0.8rem + 0.25vw, 1.125rem); line-height: 1.5; }
+@utility text-fluid-md { font-size: clamp(1.125rem, 0.95rem + 0.6vw, 1.75rem); line-height: 1.2; }
 @utility text-fluid-base { font-size: clamp(1rem, 0.85rem + 0.4vw, 1.375rem); line-height: 1.55; }
 @utility text-fluid-lg { font-size: clamp(1.25rem, 1rem + 0.9vw, 2.25rem); line-height: 1.2; }
 @utility text-fluid-xl { font-size: clamp(1.375rem, 1rem + 1.2vw, 2.75rem); line-height: 1.1; }
@@ -44,6 +56,21 @@
   .btn-lg { @apply min-h-16 min-w-16 text-xl 2xl:min-h-20 2xl:min-w-20; }
   .btn svg { @apply size-6 shrink-0; }
   .btn-lg svg { @apply size-8; }
+  /* Knoppen over de video: kleiner dan btn-lg (64/80px -> 36/44px) */
+  .btn-video { @apply min-h-[2.25rem] min-w-[2.25rem] px-2 shadow-lg ring-0 2xl:min-h-[2.75rem] 2xl:min-w-[2.75rem]; }
+  .btn-video svg { @apply size-[1.1rem] 2xl:size-[1.35rem]; }
+
+  /* Bovenbalk zoals hetutrechtsarchief.nl */
+  .site-square { @apply flex h-full w-[3.5rem] shrink-0 items-center justify-center text-white sm:w-[3.9rem] lg:w-[70px]; }
+  .site-square svg { @apply size-7 sm:size-8 lg:size-9; }
+  .site-nav-item { @apply flex items-center gap-2.5 text-base font-bold whitespace-nowrap text-hua-ink sm:text-lg lg:text-[1.375rem]; }
+  .site-menu summary::-webkit-details-marker { display: none; }
+  /* Uitklapmenu onder xl; vanaf xl staan de items gewoon in de balk */
+  .site-menu-list {
+    @apply absolute top-[calc(100%+0.9rem)] left-1/2 z-[1000] flex min-w-56 -translate-x-1/2 flex-col gap-4 rounded-2xl bg-white p-5 shadow-xl ring-1 ring-hua-line;
+  }
+  .site-nav-arrow::before { content: ""; @apply size-[0.55rem] shrink-0 -translate-x-0.5 rotate-45 border-t-2 border-r-2 border-current; }
+  .site-nav-lang { @apply text-base sm:text-lg italic whitespace-nowrap text-hua-ink lg:text-[1.375rem]; }
 
   /* Iconen wisselen via attributen (JS zet aria-pressed / data-state) */
   #btn-play .icon-pause, #btn-play[data-state="playing"] .icon-play { display: none; }
@@ -65,12 +92,12 @@
 
   /* Minimap: lijn met haltes */
   .minimap-point {
-    @apply absolute top-1/2 flex size-9 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center
-           rounded-full border-2 border-white bg-hua-green text-xs font-bold text-white shadow transition-transform
-           2xl:size-11 2xl:text-sm;
+    @apply absolute top-1/2 flex size-6 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center
+           rounded-full border-2 border-white bg-hua-green text-[0.6rem] font-bold text-white shadow transition-transform
+           min-[400px]:size-7 min-[400px]:text-[0.65rem] sm:size-9 sm:text-xs 2xl:size-11 2xl:text-sm;
   }
-  .minimap-point[data-type="brug"] { @apply size-11 bg-hua-red text-sm 2xl:size-14 2xl:text-base; }
-  .minimap-point[aria-current="true"] { @apply scale-125 ring-4 ring-hua-ink/30; }
+  .minimap-point[data-type="brug"] { @apply size-7 bg-hua-red text-[0.65rem] min-[400px]:size-8 min-[400px]:text-xs sm:size-11 sm:text-sm 2xl:size-14 2xl:text-base; }
+  .minimap-point[aria-current="true"] { @apply z-10 scale-125 ring-2 ring-hua-ink/30 sm:ring-4; }
 
   /* Kaartmarkers (Leaflet divIcon) */
   .map-marker {

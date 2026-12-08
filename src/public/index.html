@@ -11,78 +11,101 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
   <script type="module" src="assets/js/main.js"></script>
 </head>
-<body class="h-dvh overflow-hidden bg-hua-grey font-sans text-hua-ink">
-  <div class="grid h-full grid-rows-[auto_1fr_auto]">
+<body class="app-shell bg-hua-grey font-sans text-hua-ink">
+  <div class="grid grid-rows-[auto_1fr] desk:h-full">
 
-    <!-- Bovenbalk: logo, titel, taal, geluid, colofon -->
-    <header class="flex items-stretch gap-3 border-b border-hua-line bg-white pr-3">
-      <div class="flex shrink-0 items-center bg-hua-red px-3 py-2">
-        <img src="assets/img/logo-hua.svg" alt="Het Utrechts Archief" class="size-12 lg:size-16 2xl:size-20">
-      </div>
-      <div class="flex min-w-0 flex-1 flex-col justify-center py-2">
-        <h1 class="text-fluid-xl font-bold" data-i18n="title">Ontmoet de Oudegracht</h1>
-        <p class="hidden text-hua-muted sm:block" data-i18n="subtitle">Een boottocht uit 1929, van de Gaardbrug naar de Stadhuisbrug</p>
-      </div>
-      <div class="flex items-center gap-2">
-        <button id="btn-lang" class="btn" type="button" data-i18n="lang">EN</button>
-        <button id="btn-sound" class="btn" type="button" aria-pressed="false" data-i18n-label="mute" aria-label="Geluid aan/uit">
-          <svg class="icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
-          <svg class="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/></svg>
-        </button>
-        <button id="btn-colofon" class="btn" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-5M12 8h.01"/></svg>
-          <span class="hidden md:inline" data-i18n="colofon">Colofon</span>
-        </button>
+    <!-- Bovenbalk in de stijl van hetutrechtsarchief.nl: groen vlak (geluid), menu in het midden, rood logovlak -->
+    <header class="bg-white">
+      <div class="mx-auto flex h-14 w-full max-w-[1610px] items-stretch justify-between gap-4 lg:h-16">
+        <h1 class="sr-only" data-i18n="title">Ontmoet de Oudegracht</h1>
+
+        <!-- Zoekvlak: alleen uiterlijk, de app heeft geen zoekfunctie -->
+        <div class="site-square bg-hua-green" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+        </div>
+
+        <!-- Menu zoals hetutrechtsarchief.nl: alleen uiterlijk, behalve Contact (colofon) en English (taal) -->
+        <nav class="flex min-w-0 items-center gap-3 sm:gap-4 lg:gap-6" aria-label="Menu">
+          <!-- Op brede schermen naast elkaar, daaronder in een uitklapmenu (☰) -->
+          <div class="hidden items-center gap-6 xl:flex">
+            <span class="site-nav-item site-nav-arrow">Onderzoek</span>
+            <span class="site-nav-item site-nav-arrow">Ontdekken</span>
+            <span class="site-nav-item site-nav-arrow">Onderwijs</span>
+            <span class="site-nav-item site-nav-arrow">Vakgenoten</span>
+            <span class="site-nav-item site-nav-arrow">Over ons</span>
+          </div>
+          <details class="site-menu relative xl:hidden">
+            <summary class="site-nav-item cursor-pointer list-none" aria-label="Menu">
+              <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+              <span class="hidden sm:inline">Menu</span>
+            </summary>
+            <div class="site-menu-list">
+              <span class="site-nav-item site-nav-arrow">Onderzoek</span>
+              <span class="site-nav-item site-nav-arrow">Ontdekken</span>
+              <span class="site-nav-item site-nav-arrow">Onderwijs</span>
+              <span class="site-nav-item site-nav-arrow">Vakgenoten</span>
+              <span class="site-nav-item site-nav-arrow">Over ons</span>
+            </div>
+          </details>
+          <button id="btn-colofon" class="site-nav-item hover:underline" type="button">Contact</button>
+          <button id="btn-lang" class="site-nav-lang hover:underline" type="button" data-i18n="lang">English</button>
+        </nav>
+
+        <div class="site-square bg-hua-red">
+          <img src="assets/img/logo-hua-kort.svg" alt="Het Utrechts Archief" class="h-9 w-auto sm:h-10 lg:h-[46px]">
+        </div>
       </div>
     </header>
 
     <!-- Hoofdgedeelte: video links (2/3), kaart + info rechts; op kleine schermen onder elkaar -->
-    <main class="grid min-h-0 gap-3 overflow-y-auto p-3 lg:grid-cols-[2fr_1fr] lg:overflow-hidden 2xl:gap-4 2xl:p-4">
+    <main class="grid min-h-0 gap-3 p-3 desk:grid-cols-[2fr_1fr] desk:overflow-hidden 2xl:gap-4 2xl:p-4">
       <section class="flex min-h-0 flex-col gap-3" aria-label="Film" data-i18n-label="film">
         <div class="relative min-h-0 flex-1 overflow-hidden rounded-2xl bg-black shadow">
-          <video id="video" class="aspect-video size-full object-contain lg:aspect-auto" preload="auto" playsinline>
+          <video id="video" class="aspect-video max-h-[85vh] size-full cursor-pointer object-contain desk:max-h-none desk:aspect-auto" preload="auto" playsinline>
             <source src="assets/video/oudegracht-1929.mp4" type="video/mp4">
             <track kind="subtitles" src="assets/video/oudegracht-1929.nl.vtt" srclang="nl" label="Nederlands" default>
           </video>
           <span class="pointer-events-none absolute top-3 left-3 rounded-full bg-black/60 px-3 py-1 font-bold text-white">1929</span>
-        </div>
-        <div class="flex items-center justify-center gap-4">
-          <button id="btn-prev" class="btn btn-lg" type="button" data-i18n-label="prev" aria-label="Vorig punt">
+
+          <!-- Bediening over de video heen, onderaan in het midden -->
+          <div class="absolute inset-x-0 bottom-4 flex items-center justify-center gap-3 2xl:bottom-6">
+          <button id="btn-prev" class="btn btn-video" type="button" data-i18n-label="prev" aria-label="Vorig punt">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
           </button>
-          <button id="btn-play" class="btn btn-lg btn-red min-w-24 2xl:min-w-28" type="button" data-state="paused" aria-label="Afspelen">
+          <button id="btn-play" class="btn btn-video btn-red min-w-[3.3rem] 2xl:min-w-[4rem]" type="button" data-state="paused" aria-label="Afspelen">
             <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
             <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
           </button>
-          <button id="btn-next" class="btn btn-lg" type="button" data-i18n-label="next" aria-label="Volgend punt">
+          <button id="btn-next" class="btn btn-video" type="button" data-i18n-label="next" aria-label="Volgend punt">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
           </button>
+          </div>
         </div>
+
+        <!-- Minimap: route als lijn met haltes; tikken springt, slepen spoelt. Even breed als de video. -->
+        <nav class="flex items-center gap-2 rounded-2xl bg-white px-2 py-1 shadow sm:gap-4 sm:px-4 sm:py-2" aria-label="Punten langs de route" data-i18n-label="minimap">
+          <span class="hidden shrink-0 text-sm font-bold text-hua-muted md:block">Gaardbrug</span>
+          <div id="minimap" class="relative mx-4 h-14 flex-1 sm:mx-6 sm:h-16 touch-none 2xl:h-20">
+            <div class="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 rounded-full bg-hua-line"></div>
+            <div id="minimap-progress" class="absolute top-1/2 left-0 h-2 -translate-y-1/2 rounded-full bg-hua-red"></div>
+            <ol id="minimap-points" class="absolute inset-0"></ol>
+          </div>
+          <span class="hidden shrink-0 text-sm font-bold text-hua-muted md:block">Stadhuisbrug</span>
+        </nav>
       </section>
 
-      <section class="grid min-h-0 gap-3 lg:grid-rows-[minmax(0,1fr)_minmax(0,1fr)] 2xl:gap-4">
-        <div id="map" class="min-h-72 overflow-hidden rounded-2xl shadow ring-1 ring-hua-line lg:min-h-0" role="region" aria-label="Kaart van de route" data-i18n-label="map"></div>
-        <article id="infopanel" class="min-h-0 overflow-y-auto rounded-2xl bg-white p-5 shadow 2xl:p-7" aria-live="polite">
+      <section class="grid min-h-0 gap-3 desk:grid-rows-[minmax(0,1fr)_minmax(0,2fr)] desk:[@media(max-height:900px)]:grid-rows-[minmax(0,1fr)_minmax(0,3fr)] 2xl:gap-4">
+        <div id="map" class="h-[min(60vh,22rem)] overflow-hidden rounded-2xl shadow ring-1 ring-hua-line sm:h-[min(60vh,28rem)] desk:h-auto desk:min-h-0" role="region" aria-label="Kaart van de route" data-i18n-label="map"></div>
+        <article id="infopanel" class="order-first min-h-0 rounded-2xl desk:order-none bg-white p-4 shadow sm:p-5 desk:overflow-y-auto 2xl:p-6" aria-live="polite">
           <div class="flex items-start gap-3">
             <span id="info-code" class="code-badge mt-1 empty:hidden"></span>
-            <h2 id="info-title" class="text-fluid-lg font-bold"></h2>
+            <h2 id="info-title" class="text-fluid-md min-w-0 font-bold break-words"></h2>
           </div>
-          <p id="info-body" class="text-fluid-base mt-3 whitespace-pre-line"></p>
-          <ul id="info-images" class="mt-4 grid grid-cols-2 gap-3 xl:grid-cols-3"></ul>
+          <p id="info-body" class="text-fluid-sm mt-2 whitespace-pre-line break-words desk:[@media(max-height:800px)]:text-[0.875rem] desk:[@media(max-height:800px)]:leading-snug"></p>
+          <ul id="info-images" class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 desk:grid-cols-2 xl:grid-cols-3 desk:[@media(max-height:900px)]:grid-cols-4 desk:[@media(max-height:900px)]:gap-2"></ul>
         </article>
       </section>
     </main>
-
-    <!-- Minimap: route als lijn met haltes; tikken springt, slepen spoelt -->
-    <nav class="flex items-center gap-4 border-t border-hua-line bg-white px-4 py-2" aria-label="Punten langs de route" data-i18n-label="minimap">
-      <span class="hidden shrink-0 text-sm font-bold text-hua-muted md:block">Gaardbrug</span>
-      <div id="minimap" class="relative mx-6 h-16 flex-1 touch-none 2xl:h-20">
-        <div class="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 rounded-full bg-hua-line"></div>
-        <div id="minimap-progress" class="absolute top-1/2 left-0 h-2 -translate-y-1/2 rounded-full bg-hua-red"></div>
-        <ol id="minimap-points" class="absolute inset-0"></ol>
-      </div>
-      <span class="hidden shrink-0 text-sm font-bold text-hua-muted md:block">Stadhuisbrug</span>
-    </nav>
   </div>
 
   <!-- Pop-ups -->

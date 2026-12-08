@@ -54,9 +54,23 @@ function markerIcon(loc) {
   return L.divIcon({ html: el, className: 'map-icon', iconSize: [size, size] });
 }
 
+// Hele route in beeld. Wordt de route daarvoor te klein (lage kaart op een laag scherm),
+// zoom dan in tot minimaal MIN_ZOOM rond de boot; de kaart volgt de boot toch al.
+const MIN_ZOOM = 16;
+function fitRoute() {
+  const el = map.getContainer();
+  const pad = Math.round(Math.min(30, el.clientWidth * 0.08, el.clientHeight * 0.08));
+  map.fitBounds(routeBounds, { padding: [pad, pad], animate: false });
+  if (map.getZoom() < MIN_ZOOM) map.setView(boat ? boat.getLatLng() : routeBounds.getCenter(), MIN_ZOOM, { animate: false });
+}
+
 export function init({ routePoints, locations, onSelect }) {
   route = routePoints;
-  map = L.map('map', { zoomControl: true, tap: true }).setView([52.0904, 5.1205], 17);
+  // Op een telefoon scrolt de pagina: met één vinger over de kaart moet je dan de pagina scrollen,
+  // niet de kaart verslepen. Verschuiven/zoomen kan daar met twee vingers of de +/- knoppen.
+  const pageScrolls = !matchMedia('(min-width: 64rem) and (min-height: 34rem)').matches;
+  const touch = matchMedia('(pointer: coarse)').matches;
+  map = L.map('map', { zoomControl: true, tap: true, zoomSnap: 0.25, dragging: !(pageScrolls && touch) }).setView([52.0904, 5.1205], 17);
 
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
@@ -68,7 +82,7 @@ export function init({ routePoints, locations, onSelect }) {
     L.polyline(line, { color: '#ffffff', weight: 10, opacity: 0.9 }).addTo(map);
     L.polyline(line, { color: '#247065', weight: 5, dashArray: '2 8', lineCap: 'round' }).addTo(map);
     routeBounds = L.latLngBounds(line);
-    map.fitBounds(routeBounds, { padding: [30, 30] });
+    fitRoute();
   }
 
   for (const loc of locations) {
@@ -95,7 +109,7 @@ export function init({ routePoints, locations, onSelect }) {
   // Kaart opnieuw meten en de route weer passend maken als het scherm draait of de indeling verandert
   new ResizeObserver(() => {
     map.invalidateSize();
-    if (routeBounds) map.fitBounds(routeBounds, { padding: [30, 30] });
+    if (routeBounds) fitRoute();
   }).observe(document.getElementById('map'));
 }
 

@@ -4,7 +4,7 @@ const strings = {
   nl: {
     title: 'Ontmoet de Oudegracht',
     subtitle: 'Een boottocht uit 1929, van de Gaardbrug naar de Stadhuisbrug',
-    lang: 'EN', colofon: 'Colofon', close: 'Sluiten', start: 'Start', introTitle: 'Welkom!',
+    lang: 'English', colofon: 'Colofon', close: 'Sluiten', start: 'Start', introTitle: 'Welkom!',
     play: 'Afspelen', pause: 'Pauzeren', prev: 'Vorig punt', next: 'Volgend punt', mute: 'Geluid aan/uit',
     legendBridge: 'Brug', legendPlace: 'Plek langs de gracht',
     film: 'Film', map: 'Kaart van de route', minimap: 'Punten langs de route',
@@ -13,7 +13,7 @@ const strings = {
   en: {
     title: 'Meet the Oudegracht',
     subtitle: 'A boat trip from 1929, from the Gaardbrug to the Stadhuisbrug',
-    lang: 'NL', colofon: 'Credits', close: 'Close', start: 'Start', introTitle: 'Welcome!',
+    lang: 'Nederlands', colofon: 'Credits', close: 'Close', start: 'Start', introTitle: 'Welcome!',
     play: 'Play', pause: 'Pause', prev: 'Previous point', next: 'Next point', mute: 'Sound on/off',
     legendBridge: 'Bridge', legendPlace: 'Place along the canal',
     film: 'Film', map: 'Map of the route', minimap: 'Points along the route',

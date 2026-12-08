@@ -11,7 +11,7 @@ export function init(urls = {}) {
   for (const [key, url] of Object.entries(urls)) {
     if (url) sounds[key] = new Audio(url);
   }
-  btn.addEventListener('click', () => setMuted(!muted));
+  btn?.addEventListener('click', () => setMuted(!muted));
 }
 
 export function onMuteChange(fn) {
@@ -22,7 +22,7 @@ export const isMuted = () => muted;
 
 export function setMuted(value) {
   muted = value;
-  btn.setAttribute('aria-pressed', String(muted));
+  btn?.setAttribute('aria-pressed', String(muted));
   listeners.forEach((fn) => fn(muted));
 }
 

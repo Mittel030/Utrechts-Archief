@@ -1,0 +1,15 @@
+# .user.ini (PHP-instellingen) niet via de browser tonen
+<Files ".user.ini">
+    Require all denied
+</Files>
+
+# Uploadlimiet voor beelden (CMS staat 5 MB toe). Geldt als PHP als Apache-module draait;
+# bij PHP-FPM (veel hosting) doet .user.ini hetzelfde.
+<IfModule mod_php.c>
+    php_value upload_max_filesize 6M
+    php_value post_max_size 8M
+</IfModule>
+<IfModule mod_php7.c>
+    php_value upload_max_filesize 6M
+    php_value post_max_size 8M
+</IfModule>

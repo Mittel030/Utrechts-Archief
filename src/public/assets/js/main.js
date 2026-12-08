@@ -14,7 +14,11 @@ let activeId = null;
 
 /** Locatie is actief als start_time <= t < end_time. */
 function locationAt(t) {
-  return locations.find((l) => l.start_time <= t && t < l.end_time) ?? null;
+  // Valt t tussen of na de punten (bijv. de laatste seconden van de film), houd dan het laatst gepasseerde punt
+  // in beeld in plaats van een leeg tekstvlak.
+  return locations.find((l) => l.start_time <= t && t < l.end_time)
+    ?? locations.filter((l) => l.start_time <= t).at(-1)
+    ?? null;
 }
 
 function setActive(loc) {

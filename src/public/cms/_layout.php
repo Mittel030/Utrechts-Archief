@@ -6,7 +6,9 @@ declare(strict_types=1);
 function nav_link(string $href, string $label): void
 {
     $current = basename($_SERVER['SCRIPT_NAME']);
-    $active  = $current === $href || ($href === 'index.php' && $current === 'location-edit.php'); ?>
+    $active  = $current === $href
+            || ($href === 'index.php' && $current === 'location-edit.php')
+            || ($href === 'talen.php' && $current === 'vertalingen.php'); ?>
         <li><a href="<?= e($href) ?>" <?= $active ? 'aria-current="page"' : '' ?>
                class="block rounded-lg px-3 py-2 font-medium hover:bg-white/10 aria-[current=page]:bg-white aria-[current=page]:text-hua-red"><?= e($label) ?></a></li>
 <?php }
@@ -40,6 +42,7 @@ function layout_start(string $title, ?array $user = null, array $opts = []): voi
         nav_link('index.php', 'Locaties');
         nav_link('route.php', 'Route');
         nav_link('settings.php', 'Teksten en instellingen');
+        nav_link('talen.php', 'Talen');
         nav_link('sounds.php', 'Geluiden');
         if ($user['role'] === 'admin') nav_link('users.php', 'Gebruikers');
         ?>

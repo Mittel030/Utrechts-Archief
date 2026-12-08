@@ -17,13 +17,6 @@ function json_response(mixed $data, int $status = 200): never
     exit;
 }
 
-/** Taal uit ?lang=, alleen nl of en toegestaan. */
-function current_lang(): string
-{
-    $lang = $_GET['lang'] ?? 'nl';
-    return in_array($lang, ['nl', 'en'], true) ? $lang : 'nl';
-}
-
 function redirect(string $url): never
 {
     header('Location: ' . $url);

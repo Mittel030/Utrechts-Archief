@@ -3,12 +3,13 @@
 declare(strict_types=1);
 require_once __DIR__ . '/../../includes/auth.php';
 require_once __DIR__ . '/../../includes/upload.php';
+require_once __DIR__ . '/../../includes/translator.php';
 require_once __DIR__ . '/_layout.php';
 
 $user = requireLogin();
 $id   = isset($_GET['id']) ? (int)$_GET['id'] : null;
 
-$fields = ['code', 'type', 'title_nl', 'title_en', 'body_nl', 'body_en',
+$fields = ['code', 'type', 'title_nl', 'body_nl',
            'start_time', 'end_time', 'lat', 'lng', 'sort_order'];
 $loc = array_fill_keys($fields, '') + ['is_published' => 0];
 $loc['type'] = 'locatie';
@@ -29,10 +30,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Verwijderen (tweede stap na het openklappen van 'Locatie verwijderen')
     if (($_POST['action'] ?? '') === 'delete' && $id) {
-        $files = db()->prepare('SELECT file_path FROM images WHERE location_id = ?');
+        $files = db()->prepare('SELECT id, file_path FROM images WHERE location_id = ?');
         $files->execute([$id]);
+        $files = $files->fetchAll();
         db()->prepare('DELETE FROM locations WHERE id = ?')->execute([$id]); // beelden gaan mee (CASCADE)
-        foreach ($files->fetchAll(PDO::FETCH_COLUMN) as $f) delete_upload($f);
+        foreach ($files as $f) delete_upload($f['file_path']);
+        tr_delete('location', [$id]);
+        tr_delete('image', array_column($files, 'id'));
         flash('Locatie verwijderd.');
         redirect('index.php');
     }
@@ -46,9 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!preg_match('/^\d{1,2}[a-z]?$/', $loc['code'])) $errors['code'] = 'Nummer: gebruik een getal met eventueel één letter, zoals 1, 1a of 12.';
     if (!in_array($loc['type'], ['brug', 'locatie'], true)) $errors['type'] = 'Kies brug of plek.';
     if ($loc['title_nl'] === '' || mb_strlen($loc['title_nl']) > 150) $errors['title_nl'] = 'Titel (NL): vul een titel in van maximaal 150 tekens.';
-    if (mb_strlen($loc['title_en']) > 150) $errors['title_en'] = 'Titel (EN): maximaal 150 tekens.';
     if (mb_strlen($loc['body_nl']) > 5000) $errors['body_nl'] = 'Tekst (NL): maximaal 5000 tekens.';
-    if (mb_strlen($loc['body_en']) > 5000) $errors['body_en'] = 'Tekst (EN): maximaal 5000 tekens.';
     if (!valid_decimal($loc['start_time'], 0, 99999)) $errors['start_time'] = 'Start: vul een tijd in seconden in, of gebruik de knop bij de video.';
     if (!valid_decimal($loc['end_time'], 0, 99999) || (float)$loc['end_time'] <= (float)$loc['start_time'])
         $errors['end_time'] = 'Eind: de eindtijd moet na de starttijd liggen.';
@@ -59,8 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!$errors) {
         $params = [
-            $loc['code'], $loc['type'], $loc['title_nl'], $loc['title_en'] ?: null,
-            $loc['body_nl'] ?: null, $loc['body_en'] ?: null,
+            $loc['code'], $loc['type'], $loc['title_nl'], $loc['body_nl'] ?: null,
             $loc['start_time'], $loc['end_time'],
             $loc['lat'] !== '' ? $loc['lat'] : null, $loc['lng'] !== '' ? $loc['lng'] : null,
             (int)$loc['sort_order'], $loc['is_published'], $user['id'],
@@ -68,19 +69,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($id) {
             $params[] = $id;
             db()->prepare(
-                'UPDATE locations SET code=?, type=?, title_nl=?, title_en=?, body_nl=?, body_en=?,
+                'UPDATE locations SET code=?, type=?, title_nl=?, body_nl=?,
                  start_time=?, end_time=?, lat=?, lng=?, sort_order=?, is_published=?, updated_by=?
                  WHERE id=?'
             )->execute($params);
         } else {
             db()->prepare(
-                'INSERT INTO locations (code, type, title_nl, title_en, body_nl, body_en,
+                'INSERT INTO locations (code, type, title_nl, body_nl,
                  start_time, end_time, lat, lng, sort_order, is_published, updated_by)
-                 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)'
+                 VALUES (?,?,?,?,?,?,?,?,?,?,?)'
             )->execute($params);
             $id = (int)db()->lastInsertId();
         }
-        flash('Opgeslagen');
+        // Vertalingen meteen bijwerken (alleen als automatisch vertalen aan staat)
+        $savedId = $id;
+        flash(...save_message('Opgeslagen.', tr_sync_after_save(fn($i) => $i['entity'] === 'location' && (int)$i['id'] === $savedId)));
         redirect('location-edit.php?id=' . $id);
     }
 }
@@ -123,9 +126,11 @@ layout_start($id ? 'Locatie bewerken: ' . $loc['code'] . '. ' . $loc['title_nl']
           </div>
           <?php field('title_nl', 'Titel (Nederlands)', $loc, $errors, 'text', 'maxlength="150" required'); ?>
           <?php textarea_field('body_nl', 'Tekst (Nederlands)', $loc, $errors, 8); ?>
-          <?php field('title_en', 'Titel (Engels)', $loc, $errors, 'text', 'maxlength="150"'); ?>
-          <?php textarea_field('body_en', 'Tekst (Engels)', $loc, $errors, 8); ?>
-          <p class="text-sm text-hua-muted">Laat je Engels leeg, dan toont de app de Nederlandse tekst.</p>
+          <p class="rounded-lg bg-hua-grey p-3 text-sm">
+            Engels en andere talen beheer je onder <a class="font-bold text-hua-blue underline" href="talen.php">Talen</a>.
+            <?php if (translator_available()): ?>Na het opslaan worden de vertalingen automatisch bijgewerkt.<?php endif; ?>
+            Is er geen vertaling, dan toont de app de Nederlandse tekst.
+          </p>
         </div>
 
         <!-- Rechts: moment in de video en plek op de kaart -->
@@ -194,12 +199,8 @@ layout_start($id ? 'Locatie bewerken: ' . $loc['code'] . '. ' . $loc['title_nl']
                 <input type="hidden" name="id" value="<?= (int)$img['id'] ?>">
                 <label class="block text-sm font-bold">Beschrijving (alt-tekst) NL <span class="font-normal text-hua-muted">verplicht</span>
                   <input name="alt_nl" value="<?= e($img['alt_nl']) ?>" maxlength="255" required class="input mt-1 font-normal"></label>
-                <label class="block text-sm font-bold">Beschrijving (alt-tekst) EN
-                  <input name="alt_en" value="<?= e($img['alt_en']) ?>" maxlength="255" class="input mt-1 font-normal"></label>
                 <label class="block text-sm font-bold">Onderschrift NL (maker, jaar, bron)
                   <input name="caption_nl" value="<?= e($img['caption_nl']) ?>" maxlength="255" class="input mt-1 font-normal"></label>
-                <label class="block text-sm font-bold">Onderschrift EN
-                  <input name="caption_en" value="<?= e($img['caption_en']) ?>" maxlength="255" class="input mt-1 font-normal"></label>
                 <label class="block text-sm font-bold lg:col-span-2">Link naar het beeld op hetutrechtsarchief.nl
                   <input name="archive_url" type="url" value="<?= e($img['archive_url']) ?>" maxlength="255" class="input mt-1 font-normal"></label>
                 <div class="flex flex-wrap gap-2 lg:col-span-2">
@@ -242,12 +243,8 @@ layout_start($id ? 'Locatie bewerken: ' . $loc['code'] . '. ' . $loc['title_nl']
             <input name="file" type="file" accept="image/jpeg,image/png,image/webp" required class="input mt-1 font-normal"></label>
           <label class="block text-sm font-bold">Beschrijving (alt-tekst) NL <span class="font-normal text-hua-muted">verplicht</span>
             <input name="alt_nl" maxlength="255" required class="input mt-1 font-normal" placeholder="Wat is er op het beeld te zien?"></label>
-          <label class="block text-sm font-bold">Beschrijving (alt-tekst) EN
-            <input name="alt_en" maxlength="255" class="input mt-1 font-normal"></label>
           <label class="block text-sm font-bold">Onderschrift NL (maker, jaar, bron)
             <input name="caption_nl" maxlength="255" class="input mt-1 font-normal"></label>
-          <label class="block text-sm font-bold">Onderschrift EN
-            <input name="caption_en" maxlength="255" class="input mt-1 font-normal"></label>
           <label class="block text-sm font-bold lg:col-span-2">Link naar het beeld op hetutrechtsarchief.nl
             <input name="archive_url" type="url" maxlength="255" class="input mt-1 font-normal" placeholder="https://hetutrechtsarchief.nl/beeld/..."></label>
           <div><button class="btn btn-red">Beeld uploaden</button></div>

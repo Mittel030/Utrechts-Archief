@@ -3,12 +3,13 @@
 declare(strict_types=1);
 require_once __DIR__ . '/../../includes/auth.php';
 require_once __DIR__ . '/../../includes/upload.php';
+require_once __DIR__ . '/../../includes/i18n.php';
 require_once __DIR__ . '/_layout.php';
 
 $user = requireLogin();
 
 $locations = db()->query(
-    'SELECT l.id, l.code, l.type, l.title_nl, l.title_en, l.body_en, l.start_time, l.end_time, l.lat,
+    'SELECT l.id, l.code, l.type, l.title_nl, l.start_time, l.end_time, l.lat,
             l.is_published, l.updated_at, u.name AS updated_by_name,
             (SELECT COUNT(*) FROM images i WHERE i.location_id = l.id) AS image_count,
             (SELECT i.file_path FROM images i WHERE i.location_id = l.id ORDER BY i.sort_order, i.id LIMIT 1) AS thumb
@@ -16,6 +17,17 @@ $locations = db()->query(
      LEFT JOIN users u ON u.id = l.updated_by
      ORDER BY l.sort_order, l.start_time'
 )->fetchAll();
+
+// Per locatie: in welke actieve talen titel of tekst nog ontbreekt
+$sources = array_filter(tr_sources(), fn($i) => $i['entity'] === 'location');
+$missingLangs = [];
+foreach (languages(true) as $l) {
+    if ($l['code'] === SOURCE_LANG) continue;
+    $map = tr_all($l['code']);
+    foreach ($sources as $item) {
+        if (tr_status($item, $map) === 'missing') $missingLangs[$item['id']][$l['code']] = $l['name_nl'];
+    }
+}
 
 /** Seconden als m:ss, zoals in een videospeler. */
 function mmss(float $s): string
@@ -46,7 +58,7 @@ layout_start('Locaties', $user); ?>
           <?php foreach ($locations as $loc):
               $todo = [];
               if (!$loc['image_count']) $todo[] = 'geen beelden';
-              if (!$loc['title_en'] || !$loc['body_en']) $todo[] = 'Engels ontbreekt';
+              if (!empty($missingLangs[$loc['id']])) $todo[] = 'vertaling ontbreekt (' . implode(', ', $missingLangs[$loc['id']]) . ')';
               if ($loc['lat'] === null) $todo[] = 'geen plek op de kaart'; ?>
             <tr>
               <td><span class="code-badge" data-type="<?= e($loc['type']) ?>"><?= e($loc['code']) ?></span></td>

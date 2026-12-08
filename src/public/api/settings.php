@@ -3,13 +3,15 @@
 declare(strict_types=1);
 require_once __DIR__ . '/../../includes/db.php';
 require_once __DIR__ . '/../../includes/helpers.php';
-
-$lang = current_lang();
+require_once __DIR__ . '/../../includes/i18n.php';
 
 try {
+    $lang = current_lang();
+    $tr = $lang === SOURCE_LANG ? [] : tr_all($lang);
+
     $settings = [];
-    foreach (db()->query("SELECT setting_key, COALESCE(value_$lang, value_nl) AS v FROM settings") as $row) {
-        $settings[$row['setting_key']] = $row['v'];
+    foreach (db()->query('SELECT setting_key, value FROM settings') as $row) {
+        $settings[$row['setting_key']] = tr($tr, 'setting', $row['setting_key'], 'value', $row['value']);
     }
     $settings['idle_timeout'] = (int)($settings['idle_timeout'] ?? 60);
 

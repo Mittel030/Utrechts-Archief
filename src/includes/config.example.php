@@ -16,4 +16,15 @@ return [
     'upload_dir' => __DIR__ . '/../public/uploads',
     'upload_url' => 'uploads',
     'debug'      => true, // op productie: false
+
+    // Automatisch vertalen (CMS > Talen). Kies één dienst; leeg = uit (dan vertaal je met de hand).
+    //   'deepl'          gratis account op deepl.com/pro-api, sleutel eindigt op ':fx' (500.000 tekens/maand)
+    //   'libretranslate' open source, zelf te draaien in Docker; vul de url in (en eventueel een sleutel)
+    //   'demo'           alleen om te testen: zet [DE] voor de Nederlandse tekst, vertaalt niet echt
+    'translator' => [
+        'provider'           => '',
+        'deepl_key'          => '',
+        'libretranslate_url' => '',
+        'libretranslate_key' => '',
+    ],
 ];

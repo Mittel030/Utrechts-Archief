@@ -8,6 +8,7 @@ import * as modal from './modal.js';
 import * as sound from './sound.js';
 import * as i18n from './i18n.js';
 import * as idle from './idle.js';
+import * as language from './language.js';
 
 let locations = [];
 let activeId = null;
@@ -56,11 +57,19 @@ async function loadTexts(lang) {
   return settings;
 }
 
+async function switchLang(code) {
+  await Promise.all([i18n.setLang(code), loadTexts(code)]);
+  minimap.render({ locations, onSelect: goTo });
+  map.setLocations(locations);
+  activeId = null;
+  setActive(locationAt(video.element.currentTime) ?? locations[0]);
+}
+
 async function start() {
   // Video eerst, zodat afspelen ook werkt als de API (nog) niet bereikbaar is
   video.init();
 
-  const [settings, routePoints] = await Promise.all([loadTexts('nl'), api.getRoute()]);
+  const [settings, routePoints] = await Promise.all([loadTexts('nl'), api.getRoute(), i18n.setLang('nl')]);
 
   modal.init();
   sound.init(settings.sounds);
@@ -78,19 +87,13 @@ async function start() {
   document.getElementById('btn-prev').addEventListener('click', () => step(-1));
   document.getElementById('btn-next').addEventListener('click', () => step(1));
   document.getElementById('btn-colofon').addEventListener('click', () => modal.open('dlg-colofon'));
-  document.getElementById('btn-lang').addEventListener('click', async () => {
-    const next = i18n.lang() === 'nl' ? 'en' : 'nl';
-    i18n.setLang(next);
-    await loadTexts(next);
-    minimap.render({ locations, onSelect: goTo });
-    map.setLocations(locations);
-    activeId = null;
-    setActive(locationAt(video.element.currentTime));
-  });
+  language.init({ onChoose: switchLang });
 
   idle.init(settings.idle_timeout, {
     onStart: () => {
       document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+      // Volgende bezoeker begint weer in het Nederlands
+      if (i18n.lang() !== 'nl') switchLang('nl').catch(console.error);
       video.setMuted(true);
       video.seek(0);
       video.play().catch(() => {});
@@ -101,7 +104,6 @@ async function start() {
     },
   });
 
-  i18n.setLang('nl');
   setActive(locationAt(video.element.currentTime) ?? locations[0]);
   modal.open('dlg-intro');
 }

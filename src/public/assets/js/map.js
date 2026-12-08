@@ -56,6 +56,15 @@ function markerIcon(loc) {
   return L.divIcon({ html: el, className: 'map-icon', iconSize: [size, size] });
 }
 
+function bindLabel(marker, loc, permanent) {
+  marker.unbindTooltip().bindTooltip(label(loc), {
+    direction: 'right',
+    offset: [loc.type === 'brug' ? 18 : 14, 0],
+    className: 'map-label',
+    permanent,
+  });
+}
+
 // Hele route in beeld. Wordt de route daarvoor te klein (lage kaart op een laag scherm),
 // zoom dan in tot minimaal MIN_ZOOM rond de boot; de kaart volgt de boot toch al.
 const MIN_ZOOM = 16;

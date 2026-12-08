@@ -2,26 +2,8 @@
 // talen kan toevoegen zonder dat de code verandert. Dynamische teksten komen uit de API met ?lang=.
 import { getUi } from './api.js';
 
-const strings = {
-  nl: {
-    title: 'Ontmoet de Oudegracht',
-    subtitle: 'Een boottocht uit 1929, van de Gaardbrug naar de Stadhuisbrug',
-    lang: 'English', colofon: 'Colofon', close: 'Sluiten', start: 'Start', introTitle: 'Welkom!',
-    play: 'Afspelen', pause: 'Pauzeren', prev: 'Vorig punt', next: 'Volgend punt', mute: 'Geluid aan/uit',
-    legendBridge: 'Brug', legendPlace: 'Plek langs de gracht',
-    film: 'Film', map: 'Kaart van de route', minimap: 'Punten langs de route',
-    loadError: 'De app kon niet laden. Probeer het later opnieuw.',
-  },
-  en: {
-    title: 'Meet the Oudegracht',
-    subtitle: 'A boat trip from 1929, from the Gaardbrug to the Stadhuisbrug',
-    lang: 'Nederlands', colofon: 'Credits', close: 'Close', start: 'Start', introTitle: 'Welcome!',
-    play: 'Play', pause: 'Pause', prev: 'Previous point', next: 'Next point', mute: 'Sound on/off',
-    legendBridge: 'Bridge', legendPlace: 'Place along the canal',
-    film: 'Film', map: 'Map of the route', minimap: 'Points along the route',
-    loadError: 'The app could not load. Please try again later.',
-  },
-};
+// Alleen nodig als de API niet bereikbaar is
+const fallback = { loadError: 'De app kon niet laden. Probeer het later opnieuw.' };
 
 let current = 'nl';
 let strings = {};

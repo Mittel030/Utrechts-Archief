@@ -18,7 +18,8 @@ function render() {
   if (langs.length === 2) {
     // Knop toont de andere taal, net als een gewone NL/EN-knop
     const other = others()[0];
-    label.textContent = other.code.toUpperCase();
+    // Naam van de andere taal in die taal zelf ("English"), zoals op hetutrechtsarchief.nl
+    label.textContent = other.name;
     label.lang = other.code;
     btn.setAttribute('aria-label', other.name);
     btn.removeAttribute('aria-haspopup');
